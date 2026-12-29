@@ -69,6 +69,7 @@ jobs:
             cmake -B "$build_dir" \
               -DCMAKE_C_COMPILER="${{ inputs.c_compiler }}" \
               -DCMAKE_CXX_COMPILER="${{ inputs.cpp_compiler }}" \
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
               -DCMAKE_BUILD_TYPE="$build_type" \
               -S "${{ github.workspace }}"
           done
