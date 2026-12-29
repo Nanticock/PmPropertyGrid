@@ -77,10 +77,14 @@ namespace internal
         QVariant value() const;
         void setValue(const QVariant &newValue);
 
+        QFont font() const;
+        void setFont(const QFont &newValue);
+
+        QColor backgroundColor() const;
+        void setBackgroundColor(const QColor &newValue);
+
         QVariant getColumnData(int columnIndex, Qt::ItemDataRole role) const;
         void setColumnData(int columnIndex, Qt::ItemDataRole role, const QVariant &newValue);
-
-        [[deprecated]] void setDataForAllColumns(Qt::ItemDataRole role, const QVariant &newValue);
 
         Qt::ItemFlags flags(int columnIndex) const;
         void setFlags(int columnIndex, Qt::ItemFlags value);
@@ -90,6 +94,9 @@ namespace internal
     public:
         PropertyGridTreeItem();
         PropertyGridTreeItem(const PropertyGridTreeItem &other);
+
+    private:
+        void setDataForAllColumns(Qt::ItemDataRole role, const QVariant &newValue);
 
     private:
         Column columns[2];

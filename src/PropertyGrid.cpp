@@ -398,7 +398,7 @@ QTreeWidgetItem *internal::ModelIndexHelperFunctions::treeItemFromIndex(const QM
 
 void internal::PropertyGridStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
-    QColor inactiveBorderColor = option->palette.color(QPalette::Inactive, QPalette::Window);
+    const QColor inactiveBorderColor = option->palette.color(QPalette::Inactive, QPalette::Window);
     if (element == PE_IndicatorBranch && option->rect.x() == 0) // Draw Left margin indicator
     {
         painter->fillRect(option->rect, inactiveBorderColor);
@@ -446,8 +446,7 @@ QWidget *internal::PropertyGridItemDelegate::createEditor(QWidget *parent, const
     connect(this, &QObject::destroyed, this,
             [result]()
             {
-                //
-                result->m_context = nullptr;
+                result->m_context = nullptr; //
             });
 
     return result;
@@ -638,8 +637,7 @@ PropertyGrid::PropertyGrid(QWidget *parent) : QWidget(parent), d(new PropertyGri
     connect(d->ui->propertiesTreeView->selectionModel(), &QItemSelectionModel::currentChanged, this,
             [this](const QModelIndex &current, const QModelIndex &previous)
             {
-                //
-                d->handleUiSelectionChange(current, previous);
+                d->handleUiSelectionChange(current, previous); //
             });
 }
 

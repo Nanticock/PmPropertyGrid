@@ -2,6 +2,10 @@
 
 #include "PropertyContext_p.h"
 
+#include <QFont>
+#include <QGuiApplication>
+#include <QPalette>
+
 using namespace PM;
 
 TreeItem::TreeItem(const QVector<QVariant> &data, TreeItem *parent) : itemData(data), parentItem(parent)
@@ -179,10 +183,10 @@ internal::PropertyGridTreeItem *internal::PropertyGridTreeItem::getChild(size_t 
 
 internal::PropertyGridTreeItem *internal::PropertyGridTreeItem::addChild(const PropertyContext &context)
 {
-    if (!insertChildren(static_cast<int>(children.size()), 1, 2))
+    if (!insertChildren(int(children.size()), 1, 2))
         return nullptr;
 
-    auto &newChild = children.back();
+    std::unique_ptr<PM::internal::PropertyGridTreeItem> &newChild = children.back();
     newChild->context = context;
 
     return newChild.get();
@@ -196,6 +200,36 @@ QVariant internal::PropertyGridTreeItem::value() const
 void internal::PropertyGridTreeItem::setValue(const QVariant &newValue)
 {
     columns[1].data[Qt::EditRole] = newValue;
+}
+
+QFont internal::PropertyGridTreeItem::font() const
+{
+    const QFont defaultFont = QGuiApplication::font();
+
+    return columns[0].data.value(Qt::FontRole, defaultFont).value<QFont>();
+}
+
+void internal::PropertyGridTreeItem::setFont(const QFont &newValue)
+{
+    if (newValue == font())
+        return;
+
+    setDataForAllColumns(Qt::FontRole, newValue);
+}
+
+QColor internal::PropertyGridTreeItem::backgroundColor() const
+{
+    const QColor defaultBackgroundColor = QGuiApplication::palette().color(QPalette::Base);
+
+    return columns[0].data.value(Qt::BackgroundRole, defaultBackgroundColor).value<QColor>();
+}
+
+void internal::PropertyGridTreeItem::setBackgroundColor(const QColor &newValue)
+{
+    if (newValue == backgroundColor())
+        return;
+
+    setDataForAllColumns(Qt::BackgroundRole, newValue);
 }
 
 QVariant internal::PropertyGridTreeItem::getColumnData(int columnIndex, Qt::ItemDataRole role) const

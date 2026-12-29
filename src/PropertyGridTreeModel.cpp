@@ -4,9 +4,7 @@
 #include "PropertyGridTreeItem_p.h"
 #include "QtCompat_p.h"
 
-#include <QApplication>
-#include <QDebug>
-#include <QString>
+#include <QGuiApplication>
 
 namespace
 {
@@ -201,14 +199,10 @@ internal::PropertyGridTreeItem *internal::PropertyGridTreeModel::getCategoryItem
     result->isTransient = true;
     // TODO: make category item expanded by default?!!
 
-    QFont font = QApplication::font(); // TODO: get font from parent PropertyGrid
+    QFont font = result->font();
     font.setBold(true);
-
-    const QColor inactiveBorderColor =
-        QApplication::palette().color(QPalette::Inactive, QPalette::Window); // TODO: get palette from parent PropertyGrid
-
-    result->setDataForAllColumns(Qt::FontRole, font);
-    result->setDataForAllColumns(Qt::BackgroundRole, inactiveBorderColor);
+    result->setFont(font);
+    result->setBackgroundColor(QGuiApplication::palette().color(QPalette::Inactive, QPalette::Window));
 
     m_categoriesMap.insert(category, result);
 
