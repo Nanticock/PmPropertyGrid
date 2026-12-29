@@ -56,6 +56,15 @@ jobs:
           arch: ${{ inputs.qt_arch }}
           install-deps: 'true'
           set-env: 'true'
+          # Starting with Qt 6.11, Qt changed its Windows repository structure.
+          # This broke aqt installations and was reported and fixed in the pull requests specified below.
+          # https://github.com/miurahr/aqtinstall/issues/959
+          # https://github.com/miurahr/aqtinstall/issues/1000
+          # This last fix didn't make it into a released version of aqtinstall yet, so we point to the pull request directly.
+          #
+          # TODO: Remove this once aqtinstall releases a version that includes the fix for the new Windows repository structure.
+          aqtversion: ''
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@refs/pull/1000/head'
 
       - name: Configure requested configurations
         shell: bash
