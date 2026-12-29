@@ -83,7 +83,7 @@ namespace internal
         void setUiValue(const QVariant &newValue);
 
         // FIXME: make these private
-        PropertyEditor *propertyEditor() const;
+        const PropertyEditor &propertyEditor() const;
         PropertyContext &propertyContext() const;
         static PropertyContext &defaultContext();
 
@@ -170,20 +170,23 @@ public:
 
     static PropertyEditor &defaultPropertyEditor();
 
-    static PropertyGridPrivate *getImpl(PropertyGrid &propertyGrid);
-    static const PropertyGridPrivate *getImpl(const PropertyGrid &propertyGrid);
+    static PropertyGridPrivate &getImpl(const PropertyGrid &propertyGrid);
 
     void closeEditor();
     void updatePropertyValue(const QModelIndex &index, const QVariant &value);
 
     bool setPropertyValue(const PropertyContext &context, const QVariant &value);
-    // TODO: maybe change this to return a const reference?!!
-    PropertyEditor *getEditorForProperty(const PropertyContext &context) const;
+
+    const PropertyEditor &getEditorForProperty(const PropertyContext &context) const;
 
     static QPixmap generateDecoration(const QPixmap &pixmap);
 
 public: // slots
     void handleUiSelectionChange(const QModelIndex &current, const QModelIndex &previous);
+
+private:
+    PropertyGridPrivate(const PropertyGridPrivate &) = delete;
+    PropertyGridPrivate &operator=(const PropertyGridPrivate &) = delete;
 
 public:
     PropertyGrid *q;
