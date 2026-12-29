@@ -137,6 +137,8 @@ namespace internal
     class PropertyGridStyle : public QProxyStyle
     {
     public:
+        static QColor getGridLinesColor(const QPalette &palette);
+
         void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override;
     };
 
@@ -168,18 +170,17 @@ class PropertyGridPrivate
 public:
     explicit PropertyGridPrivate(PropertyGrid *q);
 
-    static PropertyEditor &defaultPropertyEditor();
-
-    static PropertyGridPrivate &getImpl(const PropertyGrid &propertyGrid);
-
     void closeEditor();
     void updatePropertyValue(const QModelIndex &index, const QVariant &value);
 
     bool setPropertyValue(const PropertyContext &context, const QVariant &value);
-
     const PropertyEditor &getEditorForProperty(const PropertyContext &context) const;
 
+    QColor gridLinesColor() const;
+
+    static PropertyEditor &defaultPropertyEditor();
     static QPixmap generateDecoration(const QPixmap &pixmap);
+    static PropertyGridPrivate &getImpl(const PropertyGrid &propertyGrid);
 
 public: // slots
     void handleUiSelectionChange(const QModelIndex &current, const QModelIndex &previous);

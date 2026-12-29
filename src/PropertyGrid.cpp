@@ -396,17 +396,24 @@ QTreeWidgetItem *internal::ModelIndexHelperFunctions::treeItemFromIndex(const QM
     return reinterpret_cast<QTreeWidgetItem *>(index.internalPointer());
 }
 
+QColor internal::PropertyGridStyle::getGridLinesColor(const QPalette &palette)
+{
+    return palette.color(QPalette::Inactive, QPalette::Window);
+}
+
 void internal::PropertyGridStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
-    const QColor inactiveBorderColor = option->palette.color(QPalette::Inactive, QPalette::Window);
+    const QColor gridLinesColor = getGridLinesColor(option->palette);
 
-    if (element == PE_IndicatorBranch && option->rect.x() == 0) // Draw Left margin indicator
+    if (element == PE_IndicatorBranch)
     {
-        painter->fillRect(option->rect, inactiveBorderColor);
+        // Left margin for branches indicators
+        if (option->rect.x() == 0)
+            painter->fillRect(option->rect, gridLinesColor);
     }
-    else if (element == PE_PanelItemViewItem) // Draw grid lines
+    else if (element == PE_PanelItemViewItem) // grid lines
     {
-        painter->setPen(inactiveBorderColor);
+        painter->setPen(gridLinesColor);
 
         const QRect &rect = option->rect;
         painter->drawLine(rect.bottomLeft(), rect.bottomRight()); // horizontal grid lines
@@ -586,6 +593,11 @@ const PropertyEditor &PropertyGridPrivate::getEditorForProperty(const PropertyCo
 
     // if no editor knows how to handle this data, return the default one
     return defaultPropertyEditor();
+}
+
+QColor PropertyGridPrivate::gridLinesColor() const
+{
+    return PM::internal::PropertyGridStyle::getGridLinesColor(q->palette());
 }
 
 QPixmap PropertyGridPrivate::generateDecoration(const QPixmap &pixmap)

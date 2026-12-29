@@ -4,8 +4,6 @@
 #include "PropertyGridTreeItem_p.h"
 #include "QtCompat_p.h"
 
-#include <QGuiApplication>
-
 namespace
 {
 const char DEFAULT_CATEGORY_NAME[] = "Misc";
@@ -202,7 +200,7 @@ internal::PropertyGridTreeItem *internal::PropertyGridTreeModel::getCategoryItem
     QFont font = result->font();
     font.setBold(true);
     result->setFont(font);
-    result->setBackgroundColor(QGuiApplication::palette().color(QPalette::Inactive, QPalette::Window));
+    result->setBackgroundColor(result->gridLinesColor());
 
     m_categoriesMap.insert(category, result);
 
@@ -264,7 +262,7 @@ QModelIndex internal::PropertyGridTreeModel::parent(const QModelIndex &index) co
     if (parentItem == m_rootItem || !parentItem)
         return QModelIndex();
 
-    size_t indexInParent = parentItem->indexInParent(m_showCategories);
+    std::size_t indexInParent = parentItem->indexInParent(m_showCategories);
 
     if (indexInParent < 0)
         return QModelIndex();
