@@ -41,11 +41,11 @@ bool internal::PropertyGridTreeItem::insertChildren(int position, int count, int
     return true;
 }
 
-internal::PropertyGridTreeItem *internal::PropertyGridTreeItem::getChild(size_t index, bool showTransientItems) const
+internal::PropertyGridTreeItem *internal::PropertyGridTreeItem::getChild(std::size_t index, bool showTransientItems) const
 {
     // TODO: implement caching using an `isDirty` flag to make this function ~O(1)
 
-    size_t currentIndex = 0;
+    std::size_t currentIndex = 0;
     for (const auto &child : children)
     {
         if (showTransientItems || !child->isTransient)

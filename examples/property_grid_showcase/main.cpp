@@ -135,11 +135,15 @@ int main(int argc, char **argv)
     checkbox.setText("show categories");
     checkbox.setChecked(true);
 
-    QObject::connect(&checkbox, &QCheckBox::stateChanged, &checkbox,
-                     [&](int)
+#if QT_VERSION < QT_VERSION_CHECK(6, 9, 0)
+    const auto stateChangedSignal = &QCheckBox::stateChanged;
+#else
+    const auto stateChangedSignal = &QCheckBox::checkStateChanged;
+#endif
+    QObject::connect(&checkbox, stateChangedSignal, &checkbox,
+                     [&]()
                      {
-                         //
-                         propertyGrid.setShowCategories(checkbox.isChecked());
+                         propertyGrid.setShowCategories(checkbox.isChecked()); //
                      });
 
     propertyGrid.layout()->addWidget(&checkbox);
@@ -147,8 +151,7 @@ int main(int argc, char **argv)
     QObject::connect(&propertyGrid, &PM::PropertyGrid::propertyValueChanged, &propertyGrid,
                      [](const PM::PropertyContext &context)
                      {
-                         //
-                         qInfo() << "propertyValueChanged" << context.property().name() << context.value();
+                         qInfo() << "propertyValueChanged" << context.property().name() << context.value(); //
                      });
 
     return app.exec();
