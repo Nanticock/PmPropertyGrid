@@ -4,19 +4,6 @@
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 
-static void addWidgetToTree(QTreeWidgetItem *parentItem, QWidget *widget)
-{
-    if (!widget)
-        return;
-
-    auto *item = new QTreeWidgetItem(parentItem, {widget->objectName()});
-    item->setData(0, Qt::UserRole, QVariant::fromValue(static_cast<QObject *>(widget)));
-
-    const QList<QWidget *> children = widget->findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly);
-    for (QWidget *child : children)
-        addWidgetToTree(item, child);
-}
-
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow), propertyGrid(this)
 {
     ui->setupUi(this);
@@ -49,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // Sync selection with property grid
     connect(ui->treeWidget, &QTreeWidget::itemSelectionChanged, this, &MainWindow::objectsTreeSelectionChanged);
+    connect(&propertyGrid, &PM::PropertyGrid::propertyValueChanged, this, &MainWindow::selectedObjectNamesChanged);
 }
 
 MainWindow::~MainWindow()
@@ -56,10 +44,30 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::selectedObjectNamesChanged(const PM::PropertyContext &context)
+{
+    if (context.property().name() != "objectName")
+        return;
+
+    if (!context.value().canConvert<QString>())
+        return;
+
+    const QList<QTreeWidgetItem *> &selectedTreeItems = ui->treeWidget->selectedItems();
+
+    for (QTreeWidgetItem *item : selectedTreeItems)
+    {
+        QObject *obj = item->data(0, Qt::UserRole).value<QObject *>();
+        if (obj != nullptr)
+            item->setText(0, context.value().toString());
+    }
+}
+
 void MainWindow::objectsTreeSelectionChanged()
 {
     QList<QObject *> selectedObjects;
-    for (QTreeWidgetItem *item : ui->treeWidget->selectedItems())
+
+    const QList<QTreeWidgetItem *> &selectedTreeItems = ui->treeWidget->selectedItems();
+    for (QTreeWidgetItem *item : selectedTreeItems)
     {
         QObject *obj = item->data(0, Qt::UserRole).value<QObject *>();
         if (obj)
@@ -72,4 +80,17 @@ void MainWindow::objectsTreeSelectionChanged()
         propertyGrid.setSelectedObject(selectedObjects.first());
     else
         propertyGrid.setSelectedObjects(selectedObjects);
+}
+
+void MainWindow::addWidgetToTree(QTreeWidgetItem *parentItem, QWidget *widget)
+{
+    if (!widget)
+        return;
+
+    auto *item = new QTreeWidgetItem(parentItem, {widget->objectName()});
+    item->setData(0, Qt::UserRole, QVariant::fromValue(static_cast<QObject *>(widget)));
+
+    const QList<QWidget *> children = widget->findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly);
+    for (QWidget *child : children)
+        addWidgetToTree(item, child);
 }

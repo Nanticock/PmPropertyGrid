@@ -20,6 +20,10 @@ public:
 
 private slots:
     void objectsTreeSelectionChanged();
+    void selectedObjectNamesChanged(const PM::PropertyContext &context);
+
+private:
+    static void addWidgetToTree(QTreeWidgetItem *parentItem, QWidget *widget);
 
 private:
     Ui::MainWindow *ui;
