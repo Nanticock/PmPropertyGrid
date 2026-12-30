@@ -36,7 +36,11 @@ internal::PropertyEditorComboBox::PropertyEditorComboBox(QWidget *parent) :
     m_dropDownFrame.setFrameStyle(QFrame::StyledPanel);
     m_dropDownFrame.setLayout(&m_frameLayout);
 
-    // setStyleSheet(PROPERTY_EDITOR_WIDGET_CHILD_STYLE_SHEET);
+    // NOTE: This step is crucial as on Qt6 for some reason the background color of the
+    //       Combobox becomes transparent. This produces a nasty overlapping text effect
+    //       that makes the cell contents unreadable in edit mode.
+    //       Here we just force the combobox to have the same background color as any LineEdit
+    useLineEditBackground();
 }
 
 QWidget *internal::PropertyEditorComboBox::dropDownWidget() const
@@ -85,6 +89,16 @@ void internal::PropertyEditorComboBox::hidePopup()
     }
 
     m_dropDownFrame.hide();
+}
+
+void internal::PropertyEditorComboBox::useLineEditBackground()
+{
+    const QPalette lineEditPalette = lineEdit()->palette();
+
+    QPalette p = palette();
+    p.setColor(QPalette::Base, lineEditPalette.color(QPalette::Base));
+
+    setPalette(p);
 }
 
 internal::PropertyEditorLineEdit::PropertyEditorLineEdit(QWidget *parent) : QWidget(parent), m_button(parent), m_lineEdit(parent)
@@ -423,15 +437,6 @@ internal::PropertyGridItemDelegate::PropertyGridItemDelegate(PropertyGrid *paren
     m_parentGrid(parent),
     m_referenceWidget(PropertyContextPrivate::invalidContext())
 {
-}
-
-// FIXME: to be removed
-void internal::PropertyGridItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
-{
-    // TODO: can be used to customize the shape of the items in dark mode
-    // TODO: give this delegate access to the PropertiesEditor so that we can draw the separator line for the categories elements
-
-    QStyledItemDelegate::paint(painter, option, index);
 }
 
 QWidget *internal::PropertyGridItemDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const

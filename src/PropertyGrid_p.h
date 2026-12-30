@@ -44,6 +44,9 @@ namespace internal
         void hidePopup() override;
 
     private:
+        void useLineEditBackground();
+
+    private:
         QWidget *m_dropDownWidget;
 
         QFrame m_dropDownFrame;
@@ -146,9 +149,6 @@ namespace internal
 
     public:
         PropertyGridItemDelegate(PropertyGrid *parent);
-
-        // FIXME: to be removed
-        void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
         QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override; // TODO: keep this
 
