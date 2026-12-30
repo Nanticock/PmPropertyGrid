@@ -23,6 +23,9 @@ private slots:
     void selectedObjectNamesChanged(const PM::PropertyContext &context);
 
 private:
+    static QIcon getWidgetIcon(QWidget *widget);
+    static QString getWidgetDisplayName(const QString &objectName);
+
     static void addWidgetToTree(QTreeWidgetItem *parentItem, QWidget *widget);
 
 private:
