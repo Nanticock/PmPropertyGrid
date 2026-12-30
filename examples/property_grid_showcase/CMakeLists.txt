@@ -16,10 +16,10 @@ target_link_libraries(property_grid_showcase
 )
 
 add_test(
-    NAME property_grid_test
-    COMMAND property_grid_test
+    NAME property_grid_showcase
+    COMMAND property_grid_showcase
 )
 
-set_tests_properties(property_grid_test PROPERTIES
+set_tests_properties(property_grid_showcase PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
