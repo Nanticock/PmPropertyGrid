@@ -12,15 +12,15 @@
 #include <QKeySequence>
 #include <QLayout>
 #include <QMatrix4x4>
+#include <QProcessEnvironment>
 #include <QTimer>
 #include <QVector2D>
 #include <QVector3D>
 #include <QVector4D>
-#include <QtEnvironmentVariables>
 
 QString artifactsDirPath()
 {
-    const QString result = qEnvironmentVariable("TEST_ARTIFACTS_DIR");
+    const QString result = QProcessEnvironment::systemEnvironment().value("TEST_ARTIFACTS_DIR");
     QDir().mkpath(result);
 
     return result;
@@ -167,8 +167,13 @@ int main(int argc, char **argv)
     QTimer::singleShot(500, &app,
                        [&app, &propertyGrid]()
                        {
-                           propertyGrid.grab().save(artifactsDirPath() + "/" + app.applicationDisplayName() + "/window.png");
-                           app.quit();
+                           const QString artifactsDir = artifactsDirPath();
+                           const QString artifactFileName = app.applicationDisplayName() + "window.png";
+
+                           const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
+
+                           const bool savingResult = propertyGrid.grab().save(artifactFilePath);
+                           qInfo() << "Saved artifact to:" << artifactFilePath << "Result:" << savingResult;
                        });
 
     return app.exec();
