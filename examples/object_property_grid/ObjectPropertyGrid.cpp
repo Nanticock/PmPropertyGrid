@@ -19,6 +19,7 @@ namespace internal
 
 ObjectPropertyGrid::ObjectPropertyGrid(QWidget *parent) : PM::PropertyGrid(parent)
 {
+    setShowCategories(false);
 }
 
 void ObjectPropertyGrid::setSelectedObject(QObject *object)

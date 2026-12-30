@@ -39,11 +39,6 @@ internal::PropertyEditorComboBox::PropertyEditorComboBox(QWidget *parent) :
     // setStyleSheet(PROPERTY_EDITOR_WIDGET_CHILD_STYLE_SHEET);
 }
 
-void internal::PropertyEditorComboBox::paintEvent(QPaintEvent *event)
-{
-    QComboBox::paintEvent(event);
-}
-
 QWidget *internal::PropertyEditorComboBox::dropDownWidget() const
 {
     return m_dropDownWidget;
@@ -426,7 +421,7 @@ void internal::PropertyGridStyle::drawPrimitive(PrimitiveElement element, const 
 internal::PropertyGridItemDelegate::PropertyGridItemDelegate(PropertyGrid *parent) :
     QStyledItemDelegate(parent),
     m_parentGrid(parent),
-    m_widget(PropertyContextPrivate::invalidContext())
+    m_referenceWidget(PropertyContextPrivate::invalidContext())
 {
 }
 
@@ -486,7 +481,7 @@ void internal::PropertyGridItemDelegate::setModelData(QWidget *editor, QAbstract
 QSize internal::PropertyGridItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QSize result = QStyledItemDelegate::sizeHint(option, index);
-    result.setHeight(m_widget.minimumHeight());
+    result.setHeight(m_referenceWidget.minimumHeight());
 
     return result;
 }
@@ -670,7 +665,7 @@ void PropertyGrid::addProperty(const Property &property, const QVariant &value, 
 
     PropertyContext context = PropertyContextPrivate::createContext(property, value, object, this);
 
-    QModelIndex propertyIndex = d->m_model.addProperty(context);
+    const QModelIndex propertyIndex = d->m_model.addProperty(context);
 
     bool readOnly = property.hasAttribute<ReadOnlyAttribute>() && property.getAttribute<ReadOnlyAttribute>().value == true;
 

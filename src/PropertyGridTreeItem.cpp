@@ -166,6 +166,12 @@ void internal::PropertyGridTreeItem::setFlags(int columnIndex, Qt::ItemFlags val
 
 int internal::PropertyGridTreeItem::indexInParent(bool showTransientItems) const
 {
+    //
+    // FIXME: This function is so expensive. When a user is trying to add
+    //        large collection of properties this function becomnes a bottleneck
+    //        We need to optimize it.
+    //
+
     if (parent == nullptr)
         return -1;
 

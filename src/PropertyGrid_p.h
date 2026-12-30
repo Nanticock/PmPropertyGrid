@@ -36,8 +36,6 @@ namespace internal
     public:
         explicit PropertyEditorComboBox(QWidget *parent = nullptr);
 
-        void paintEvent(QPaintEvent *event) override;
-
         QWidget *dropDownWidget() const;
         void setDropDownWidget(QWidget *value);
 
@@ -161,7 +159,7 @@ namespace internal
 
     private:
         PropertyGrid *m_parentGrid;
-        PropertyEditorWidget m_widget;
+        PropertyEditorWidget m_referenceWidget;
     };
 } // namespace internal
 
