@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include "ObjectPropertyGrid.h"
+#include "ObjectPropertyGrid/ObjectPropertyGrid.h"
 
 #include <QMainWindow>
 

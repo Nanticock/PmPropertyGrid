@@ -12,8 +12,8 @@ add_executable(object_property_grid
     MainWindow.cpp
     MainWindow.ui
     resources.qrc
-    ObjectPropertyGrid.h
-    ObjectPropertyGrid.cpp
+    ObjectPropertyGrid/ObjectPropertyGrid.h
+    ObjectPropertyGrid/ObjectPropertyGrid.cpp
 )
 
 target_link_libraries(object_property_grid
