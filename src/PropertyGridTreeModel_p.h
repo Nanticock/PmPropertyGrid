@@ -59,7 +59,6 @@ namespace internal
 
         QModelIndex getCategory(const QString &category) const;
         PropertyGridTreeItem *getPropertyItem(const QString &propertyName) const;
-        [[deprecated]] PropertyGridTreeItem *getCategoryItem(const QString &category);
 
         QModelIndex addProperty(const PropertyContext &context);
 
@@ -70,6 +69,9 @@ namespace internal
         QStringList getPropertiesNames() const;
 
         void update();
+
+    private:
+        PropertyGridTreeItem *getCategoryItem(const QString &category);
 
     private:
         bool m_showCategories;

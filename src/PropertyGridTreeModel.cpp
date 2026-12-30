@@ -4,10 +4,6 @@
 #include "PropertyGridTreeItem_p.h"
 #include "QtCompat_p.h"
 
-#include <QApplication>
-#include <QDebug>
-#include <QString>
-
 namespace
 {
 const char DEFAULT_CATEGORY_NAME[] = "Misc";
@@ -201,14 +197,10 @@ internal::PropertyGridTreeItem *internal::PropertyGridTreeModel::getCategoryItem
     result->isTransient = true;
     // TODO: make category item expanded by default?!!
 
-    QFont font = QApplication::font(); // TODO: get font from parent PropertyGrid
+    QFont font = result->font();
     font.setBold(true);
-
-    const QColor inactiveBorderColor =
-        QApplication::palette().color(QPalette::Inactive, QPalette::Window); // TODO: get palette from parent PropertyGrid
-
-    result->setDataForAllColumns(Qt::FontRole, font);
-    result->setDataForAllColumns(Qt::BackgroundRole, inactiveBorderColor);
+    result->setFont(font);
+    result->setBackgroundColor(result->gridLinesColor());
 
     m_categoriesMap.insert(category, result);
 
@@ -270,7 +262,7 @@ QModelIndex internal::PropertyGridTreeModel::parent(const QModelIndex &index) co
     if (parentItem == m_rootItem || !parentItem)
         return QModelIndex();
 
-    size_t indexInParent = parentItem->indexInParent(m_showCategories);
+    std::size_t indexInParent = parentItem->indexInParent(m_showCategories);
 
     if (indexInParent < 0)
         return QModelIndex();

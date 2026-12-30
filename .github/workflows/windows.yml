@@ -36,8 +36,15 @@ jobs:
 
     uses: ./.github/workflows/_build-shared.yml
     with:
-      os: windows-latest
+      os: windows-2022 # Cannot use windows-latest due to MSVC 2026 Removing stdext features
       c_compiler: ${{ matrix.c_compiler }}
       cpp_compiler: ${{ matrix.cpp_compiler }}
       qt_version: ${{ matrix.qt_version }}
       build_types_bash: ${{ needs.get-matrix.outputs.build_types_bash }}
+      # MSVC has these internal stdext stuff that old Qt versions were relying on.
+      # These stdext got deprecated in MSVC 2022. Now that we are building with warnings as errors
+      # we need to silence the deprecation warnings for these stdext features.
+      setup_env_script: |
+        if [[ "${{ matrix.c_compiler }}" == "cl" ]]; then
+          echo "CMAKE_CXX_FLAGS=/D_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING" >> "$GITHUB_ENV"
+        fi

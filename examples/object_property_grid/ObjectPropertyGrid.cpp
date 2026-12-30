@@ -2,6 +2,21 @@
 
 #include <QMetaProperty>
 
+namespace PM
+{
+namespace internal
+{
+    inline QMetaType::Type qMetaPropertyType(const QMetaProperty &property)
+    {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        return QMetaType::Type(property.metaType().id());
+#else
+        return QMetaType::Type(property.type());
+#endif
+    }
+} // namespace internal
+} // namespace PM
+
 // Return list of all common readable properties across selected objects
 // only properties that are common between all objects gets returned
 static QList<QMetaProperty> getCommonProperties(const QObjectList &objects)
@@ -58,7 +73,7 @@ static QVariant getMergedPropertyValue(const QObjectList &objects, const QMetaPr
 
 static PM::Property createGridProperty(const QMetaProperty &metaObjectProperty)
 {
-    PM::Property result(metaObjectProperty.name(), metaObjectProperty.type());
+    PM::Property result(metaObjectProperty.name(), PM::internal::qMetaPropertyType(metaObjectProperty));
 
     if (!metaObjectProperty.isWritable())
         result.addAttribute(PM::ReadOnlyAttribute());
@@ -101,8 +116,10 @@ void ObjectPropertyGrid::updateProperties()
 {
     clearProperties();
 
-    for (const auto &connection : qAsConst(m_objectsConnections))
+    const auto &objectConnections = m_objectsConnections;
+    for (const auto &connection : objectConnections)
         disconnect(connection);
+
     m_objectsConnections.clear();
 
     if (m_objects.isEmpty())
@@ -119,7 +136,8 @@ void ObjectPropertyGrid::updateProperties()
         m_objectsConnections << connect(this, &PM::PropertyGrid::propertyValueChanged, this,
                                         [this](const PM::PropertyContext &context)
                                         {
-                                            for (QObject *obj : qAsConst(m_objects))
+                                            const auto &objects = m_objects;
+                                            for (QObject *obj : objects)
                                                 obj->setProperty(context.property().name().toUtf8().constData(), context.value());
                                         });
     }

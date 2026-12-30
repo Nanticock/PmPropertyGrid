@@ -17,31 +17,6 @@
 #include <QVariant>
 #include <QVector>
 
-class TreeItem
-{
-public:
-    explicit TreeItem(const QVector<QVariant> &data, TreeItem *parent = nullptr);
-    ~TreeItem();
-
-    TreeItem *child(int number);
-    int childCount() const;
-    int columnCount() const;
-    QVariant data(int column) const;
-    bool insertChildren(int position, int count, int columns);
-    bool insertColumns(int position, int columns);
-    TreeItem *parent();
-    bool removeChildren(int position, int count);
-    bool removeColumns(int position, int columns);
-    int childNumber() const;
-    bool setData(int column, const QVariant &value);
-
-private:
-    QList<TreeItem *> childItems;
-    QVector<QVariant> itemData;
-
-    TreeItem *parentItem;
-};
-
 namespace PM
 {
 namespace internal
@@ -69,7 +44,7 @@ namespace internal
 
     public:
         int childrenCount(bool showTransientItems = true) const;
-        PropertyGridTreeItem *getChild(size_t index, bool showTransientItems = true) const;
+        PropertyGridTreeItem *getChild(std::size_t index, bool showTransientItems = true) const;
 
         bool insertChildren(int position, int count, int columns);
         PropertyGridTreeItem *addChild(const PM::PropertyContext &context);
@@ -77,19 +52,28 @@ namespace internal
         QVariant value() const;
         void setValue(const QVariant &newValue);
 
+        QFont font() const;
+        void setFont(const QFont &newValue);
+
+        QColor backgroundColor() const;
+        void setBackgroundColor(const QColor &newValue);
+
         QVariant getColumnData(int columnIndex, Qt::ItemDataRole role) const;
         void setColumnData(int columnIndex, Qt::ItemDataRole role, const QVariant &newValue);
-
-        [[deprecated]] void setDataForAllColumns(Qt::ItemDataRole role, const QVariant &newValue);
 
         Qt::ItemFlags flags(int columnIndex) const;
         void setFlags(int columnIndex, Qt::ItemFlags value);
 
         int indexInParent(bool showTransientItems = true) const;
 
+        QColor gridLinesColor() const;
+
     public:
         PropertyGridTreeItem();
         PropertyGridTreeItem(const PropertyGridTreeItem &other);
+
+    private:
+        void setDataForAllColumns(Qt::ItemDataRole role, const QVariant &newValue);
 
     private:
         Column columns[2];
