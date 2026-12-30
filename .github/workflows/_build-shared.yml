@@ -95,6 +95,14 @@ jobs:
             cmake --build "$build_dir" --config "$build_type"
           done
 
+      - name: Initialize test artifacts directory
+        shell: bash
+        run: |
+          TEST_ARTIFACTS_DIR="${{ github.workspace }}/test-artifacts"
+          mkdir -p "$TEST_ARTIFACTS_DIR"
+
+          echo "TEST_ARTIFACTS_DIR=$TEST_ARTIFACTS_DIR" >> "$GITHUB_ENV"
+
       - name: Test requested configurations
         shell: bash
         run: |
@@ -102,7 +110,24 @@ jobs:
 
           for build_type in "${build_types[@]}"; do
             build_dir="${{ steps.strings.outputs.build-root-dir }}/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
+            artifacts_dir="$TEST_ARTIFACTS_DIR/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
+
+            mkdir -p "$artifacts_dir"
 
             echo "Testing ${build_type}"
-            ctest --test-dir "$build_dir" --build-config "$build_type"
+            echo "Test artifacts: ${artifacts_dir}"
+
+            TEST_ARTIFACTS_DIR="$artifacts_dir" \
+              ctest --test-dir "$build_dir" \
+                    --build-config "$build_type" \
+                    --output-on-failure
           done
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.workflow }}-${{ github.run_number }}
+          path: ${{ steps.strings.outputs.build-root-dir }}/test-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

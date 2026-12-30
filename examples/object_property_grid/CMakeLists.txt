@@ -20,3 +20,12 @@ target_link_libraries(object_property_grid
     PRIVATE
         PM::PropertyGrid
 )
+
+add_test(
+    NAME object_property_grid
+    COMMAND object_property_grid
+)
+
+set_tests_properties(object_property_grid PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)
