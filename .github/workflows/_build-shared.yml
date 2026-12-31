@@ -37,7 +37,7 @@ jobs:
   build:
     runs-on: ${{ inputs.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set reusable strings
         id: strings
@@ -129,7 +129,7 @@ jobs:
 
       - name: Upload build artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ steps.strings.outputs.artifact_qt_version }}-${{ github.run_number }}
           path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
