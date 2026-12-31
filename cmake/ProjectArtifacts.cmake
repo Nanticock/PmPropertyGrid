@@ -103,7 +103,17 @@ function(_pm_configure_test target)
         PROPERTY PM_TEST_ARTIFACT_DIR "${test_artifact_dir}"
     )
 
-    set_tests_properties("${target}" PROPERTIES
-        WORKING_DIRECTORY "${test_artifact_dir}"
+    add_test(
+        NAME "${target}"
+        COMMAND "$<TARGET_FILE:${target}>"
     )
+
+    set_tests_properties("${target}" PROPERTIES
+        WORKING_DIRECTORY
+            "${test_artifact_dir}"
+
+        ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen;QT_STYLE_OVERRIDE=Fusion"
+    )
+
 endfunction()

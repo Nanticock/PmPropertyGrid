@@ -2,5 +2,6 @@
     <qresource prefix="/">
         <file>icons/preferences-svgrepo-com.svg</file>
         <file>icons/bow-tie-black-02.jpg</file>
+        <file alias="dejavu_sans">../DejaVuSans.ttf</file>
     </qresource>
 </RCC>
