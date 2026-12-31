@@ -14,3 +14,5 @@ target_link_libraries(property_grid_showcase
     PRIVATE
         PM::PropertyGrid
 )
+
+_pm_configure_test(property_grid_showcase)

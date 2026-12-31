@@ -1,0 +1,55 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/widgets/calendarwidget.png</file>
+        <file>images/widgets/checkbox.png</file>
+        <file>images/widgets/columnview.png</file>
+        <file>images/widgets/combobox.png</file>
+        <file>images/widgets/commandlinkbutton.png</file>
+        <file>images/widgets/dateedit.png</file>
+        <file>images/widgets/datetimeedit.png</file>
+        <file>images/widgets/dial.png</file>
+        <file>images/widgets/dialogbuttonbox.png</file>
+        <file>images/widgets/dockwidget.png</file>
+        <file>images/widgets/doublespinbox.png</file>
+        <file>images/widgets/fontcombobox.png</file>
+        <file>images/widgets/frame.png</file>
+        <file>images/widgets/graphicsview.png</file>
+        <file>images/widgets/groupbox.png</file>
+        <file>images/widgets/hscrollbar.png</file>
+        <file>images/widgets/hslider.png</file>
+        <file>images/widgets/label.png</file>
+        <file>images/widgets/lcdnumber.png</file>
+        <file>images/widgets/line.png</file>
+        <file>images/widgets/lineedit.png</file>
+        <file>images/widgets/listbox.png</file>
+        <file>images/widgets/listview.png</file>
+        <file>images/widgets/mdiarea.png</file>
+        <file>images/widgets/plaintextedit.png</file>
+        <file>images/widgets/progress.png</file>
+        <file>images/widgets/pushbutton.png</file>
+        <file>images/widgets/radiobutton.png</file>
+        <file>images/widgets/scrollarea.png</file>
+        <file>images/widgets/spacer.png</file>
+        <file>images/widgets/spinbox.png</file>
+        <file>images/widgets/table.png</file>
+        <file>images/widgets/tabwidget.png</file>
+        <file>images/widgets/textedit.png</file>
+        <file>images/widgets/timeedit.png</file>
+        <file>images/widgets/toolbox.png</file>
+        <file>images/widgets/toolbutton.png</file>
+        <file>images/widgets/vline.png</file>
+        <file>images/widgets/vscrollbar.png</file>
+        <file>images/widgets/vslider.png</file>
+        <file>images/widgets/vspacer.png</file>
+        <file>images/widgets/widget.png</file>
+        <file>images/widgets/widgetstack.png</file>
+        <file alias="dejavu_sans">../DejaVuSans.ttf</file>
+        <file alias="dejavu_sans_mono">../DejaVuSansMono.ttf</file>
+        <file alias="firacode_regular">../FiraCode-Regular.ttf</file>
+        <file alias="firacode_bold">../FiraCode-Bold.ttf</file>
+        <file alias="firacode_light">../FiraCode-Light.ttf</file>
+        <file alias="firacode_medium">../FiraCode-Medium.ttf</file>
+        <file alias="firacode_retina">../FiraCode-Retina.ttf</file>
+        <file alias="firacode_semibold">../FiraCode-SemiBold.ttf</file>
+    </qresource>
+</RCC>

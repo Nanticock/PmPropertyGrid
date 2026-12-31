@@ -2,5 +2,13 @@
     <qresource prefix="/">
         <file>icons/preferences-svgrepo-com.svg</file>
         <file>icons/bow-tie-black-02.jpg</file>
+        <file alias="dejavu_sans">../DejaVuSans.ttf</file>
+        <file alias="dejavu_sans_mono">../DejaVuSansMono.ttf</file>
+        <file alias="firacode_regular">../FiraCode-Regular.ttf</file>
+        <file alias="firacode_bold">../FiraCode-Bold.ttf</file>
+        <file alias="firacode_light">../FiraCode-Light.ttf</file>
+        <file alias="firacode_medium">../FiraCode-Medium.ttf</file>
+        <file alias="firacode_retina">../FiraCode-Retina.ttf</file>
+        <file alias="firacode_semibold">../FiraCode-SemiBold.ttf</file>
     </qresource>
 </RCC>

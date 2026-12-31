@@ -37,12 +37,17 @@ jobs:
   build:
     runs-on: ${{ inputs.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set reusable strings
         id: strings
         shell: bash
-        run: echo "build-root-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "build-root-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+          
+          # Replace wildcard with x in Qt version
+          qt_version="${{ inputs.qt_version }}"
+          echo "artifact_qt_version=${qt_version//\*/x}" >> "$GITHUB_OUTPUT"
 
       - name: Set up environment
         if: ${{ inputs.setup_env_script }}
@@ -95,6 +100,18 @@ jobs:
             cmake --build "$build_dir" --config "$build_type"
           done
 
+      - name: Install build artifacts
+        shell: bash
+        run: |
+          build_types=${{ inputs.build_types_bash }}
+
+          for build_type in "${build_types[@]}"; do
+            build_dir="${{ steps.strings.outputs.build-root-dir }}/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
+
+            echo "Installing ${build_type}"
+            cmake --install "$build_dir" --config "$build_type"
+          done
+
       - name: Test requested configurations
         shell: bash
         run: |
@@ -104,5 +121,17 @@ jobs:
             build_dir="${{ steps.strings.outputs.build-root-dir }}/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
 
             echo "Testing ${build_type}"
-            ctest --test-dir "$build_dir" --build-config "$build_type"
+
+            ctest --test-dir "$build_dir" \
+                  --build-config "$build_type" \
+                  --output-on-failure
           done
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ steps.strings.outputs.artifact_qt_version }}-${{ github.run_number }}
+          path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -36,14 +36,15 @@ namespace internal
     public:
         explicit PropertyEditorComboBox(QWidget *parent = nullptr);
 
-        void paintEvent(QPaintEvent *event) override;
-
         QWidget *dropDownWidget() const;
         void setDropDownWidget(QWidget *value);
 
     protected:
         void showPopup() override;
         void hidePopup() override;
+
+    private:
+        void useLineEditBackground();
 
     private:
         QWidget *m_dropDownWidget;
@@ -149,9 +150,6 @@ namespace internal
     public:
         PropertyGridItemDelegate(PropertyGrid *parent);
 
-        // FIXME: to be removed
-        void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
-
         QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override; // TODO: keep this
 
         void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -161,7 +159,7 @@ namespace internal
 
     private:
         PropertyGrid *m_parentGrid;
-        PropertyEditorWidget m_widget;
+        PropertyEditorWidget m_referenceWidget;
     };
 } // namespace internal
 

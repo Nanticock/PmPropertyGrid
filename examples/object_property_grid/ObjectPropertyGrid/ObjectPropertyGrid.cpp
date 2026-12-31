@@ -17,72 +17,9 @@ namespace internal
 } // namespace internal
 } // namespace PM
 
-// Return list of all common readable properties across selected objects
-// only properties that are common between all objects gets returned
-static QList<QMetaProperty> getCommonProperties(const QObjectList &objects)
-{
-    QList<QMetaProperty> result;
-    if (objects.isEmpty())
-        return result;
-
-    const QMetaObject *meta = objects.first()->metaObject();
-    for (int i = 0; i < meta->propertyCount(); ++i)
-    {
-        QMetaProperty prop = meta->property(i);
-        if (!prop.isReadable())
-            continue;
-
-        const char *name = prop.name();
-        bool common = true;
-        for (QObject *obj : objects)
-        {
-            if (obj->metaObject()->indexOfProperty(name) >= 0)
-                continue;
-
-            common = false;
-            break;
-        }
-
-        if (common)
-            result.append(prop);
-    }
-
-    return result;
-}
-
-// Return merged value for a given property across selected objects
-// If the property value is the same then we return it, if it's different we return an invalid variant
-static QVariant getMergedPropertyValue(const QObjectList &objects, const QMetaProperty &prop)
-{
-    if (objects.isEmpty())
-        return QVariant();
-
-    const char *name = prop.name();
-    const QVariant firstValue = objects.first()->property(name);
-
-    for (QObject *obj : objects)
-    {
-        if (obj->property(name) == firstValue)
-            continue;
-
-        return QVariant(); // blank if different
-    }
-
-    return firstValue;
-}
-
-static PM::Property createGridProperty(const QMetaProperty &metaObjectProperty)
-{
-    PM::Property result(metaObjectProperty.name(), PM::internal::qMetaPropertyType(metaObjectProperty));
-
-    if (!metaObjectProperty.isWritable())
-        result.addAttribute(PM::ReadOnlyAttribute());
-
-    return result;
-}
-
 ObjectPropertyGrid::ObjectPropertyGrid(QWidget *parent) : PM::PropertyGrid(parent)
 {
+    setShowCategories(false);
 }
 
 void ObjectPropertyGrid::setSelectedObject(QObject *object)
@@ -141,4 +78,73 @@ void ObjectPropertyGrid::updateProperties()
                                                 obj->setProperty(context.property().name().toUtf8().constData(), context.value());
                                         });
     }
+}
+
+QList<QMetaProperty> ObjectPropertyGrid::getCommonProperties(const QObjectList &objects)
+{
+    // Return list of all common readable properties across selected objects
+    // only properties that are common between all objects gets returned
+
+    QList<QMetaProperty> result;
+    if (objects.isEmpty())
+        return result;
+
+    const QMetaObject *meta = objects.first()->metaObject();
+    for (int i = 0; i < meta->propertyCount(); ++i)
+    {
+        QMetaProperty prop = meta->property(i);
+        if (!prop.isReadable())
+            continue;
+
+        const char *name = prop.name();
+        bool common = true;
+        for (QObject *obj : objects)
+        {
+            if (obj->metaObject()->indexOfProperty(name) >= 0)
+                continue;
+
+            common = false;
+            break;
+        }
+
+        if (common)
+            result.append(prop);
+    }
+
+    return result;
+}
+
+PM::Property ObjectPropertyGrid::createGridProperty(const QMetaProperty &metaObjectProperty)
+{
+    PM::Property result(metaObjectProperty.name(), PM::internal::qMetaPropertyType(metaObjectProperty));
+
+    if (!metaObjectProperty.isWritable())
+        result.addAttribute(PM::ReadOnlyAttribute());
+
+    const QString description = QString("Property '%1' of type (%2)").arg(metaObjectProperty.name()).arg(metaObjectProperty.typeName());
+    result.addAttribute(PM::DescriptionAttribute(description));
+
+    return result;
+}
+
+QVariant ObjectPropertyGrid::getMergedPropertyValue(const QObjectList &objects, const QMetaProperty &prop)
+{
+    // Return merged value for a given property across selected objects
+    // If the property value is the same then we return it, if it's different we return an invalid variant
+
+    if (objects.isEmpty())
+        return QVariant();
+
+    const char *name = prop.name();
+    const QVariant firstValue = objects.first()->property(name);
+
+    for (QObject *obj : objects)
+    {
+        if (obj->property(name) == firstValue)
+            continue;
+
+        return QVariant(); // blank if different
+    }
+
+    return firstValue;
 }
