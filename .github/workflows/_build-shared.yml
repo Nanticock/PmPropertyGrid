@@ -120,7 +120,7 @@ jobs:
             TEST_ARTIFACTS_DIR="$artifacts_dir" \
               ctest --test-dir "$build_dir" \
                     --build-config "$build_type" \
-                    --output-on-failure
+                    --verbose
           done
 
       - name: Upload test artifacts
