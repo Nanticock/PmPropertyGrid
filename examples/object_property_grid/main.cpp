@@ -2,16 +2,7 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QProcessEnvironment>
 #include <QTimer>
-
-QString artifactsDirPath()
-{
-    const QString result = QProcessEnvironment::systemEnvironment().value("TEST_ARTIFACTS_DIR");
-    QDir().mkpath(result);
-
-    return result;
-}
 
 int main(int argc, char **argv)
 {
@@ -25,8 +16,8 @@ int main(int argc, char **argv)
     QTimer::singleShot(500, &app,
                        [&app, &mainWindow]()
                        {
-                           const QString artifactsDir = artifactsDirPath();
-                           const QString artifactFileName = app.applicationDisplayName() + "window.png";
+                           const QString artifactsDir = app.applicationDirPath();
+                           const QString artifactFileName = app.applicationDisplayName() + ".window.png";
 
                            const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
 

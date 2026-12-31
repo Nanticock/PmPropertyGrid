@@ -12,19 +12,10 @@
 #include <QKeySequence>
 #include <QLayout>
 #include <QMatrix4x4>
-#include <QProcessEnvironment>
 #include <QTimer>
 #include <QVector2D>
 #include <QVector3D>
 #include <QVector4D>
-
-QString artifactsDirPath()
-{
-    const QString result = QProcessEnvironment::systemEnvironment().value("TEST_ARTIFACTS_DIR");
-    QDir().mkpath(result);
-
-    return result;
-}
 
 PM::Property createProperty(const QString &name, int type, const QString &description = "", const QVariant &defaultValue = QVariant(),
                             const QString &category = "")
@@ -53,8 +44,6 @@ void addProperty(PM::PropertyGrid &grid, const QString &name, const QVariant &va
 
 int main(int argc, char **argv)
 {
-    qInfo() << "*** starting property grid showcase ***";
-
     QApplication app(argc, argv);
 
     PM::PropertyGrid propertyGrid;
@@ -166,15 +155,13 @@ int main(int argc, char **argv)
                          qInfo() << "propertyValueChanged" << context.property().name() << context.value(); //
                      });
 
-    qInfo() << "starting singleshot timer";
     QTimer::singleShot(500, &app,
                        [&app, &propertyGrid]()
                        {
-                           const QString artifactsDir = artifactsDirPath();
-                           const QString artifactFileName = app.applicationDisplayName() + "window.png";
+                           const QString artifactsDir = app.applicationDirPath();
+                           const QString artifactFileName = app.applicationDisplayName() + ".window.png";
 
                            const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
-                           qInfo() << "Singleshot timer triggered, saving artifact to" << artifactFilePath;
 
                            const bool savingResult = propertyGrid.grab().save(artifactFilePath);
                            qInfo() << "Saved artifact to:" << artifactFilePath << "Result:" << savingResult;
