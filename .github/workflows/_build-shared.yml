@@ -95,14 +95,6 @@ jobs:
             cmake --build "$build_dir" --config "$build_type"
           done
 
-      - name: Initialize test artifacts directory
-        shell: bash
-        run: |
-          TEST_ARTIFACTS_DIR="${{ github.workspace }}/test-artifacts"
-          mkdir -p "$TEST_ARTIFACTS_DIR"
-
-          echo "TEST_ARTIFACTS_DIR=$TEST_ARTIFACTS_DIR" >> "$GITHUB_ENV"
-
       - name: Test requested configurations
         shell: bash
         run: |
@@ -120,7 +112,7 @@ jobs:
             TEST_ARTIFACTS_DIR="$artifacts_dir" \
               ctest --test-dir "$build_dir" \
                     --build-config "$build_type" \
-                    --verbose
+                    --extra-verbose
           done
 
       - name: Upload test artifacts
@@ -128,6 +120,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.workflow }}-${{ github.run_number }}
-          path: ${{ steps.strings.outputs.build-root-dir }}/test-artifacts/
+          path: ${{ steps.strings.outputs.build-root-dir }}/test-artifacts/**/*
           if-no-files-found: warn
           retention-days: 14
