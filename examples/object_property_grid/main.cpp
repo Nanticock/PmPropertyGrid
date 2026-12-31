@@ -7,17 +7,22 @@
 
 void setDefaultFont()
 {
-    const int fontId = QFontDatabase::addApplicationFont(":/firacode_regular");
+    const QString fontName = "Fira Code";
+    const QStringList fonts = {
+        ":/firacode_regular",  //
+        ":/firacode_light",    //
+        ":/firacode_medium",   //
+        ":/firacode_retina",   //
+        ":/firacode_semibold", //
+    };
 
-    if (fontId < 0)
-        qFatal("Failed to load DejaVu Sans");
+    for (const QString &font : fonts)
+    {
+        if (QFontDatabase::addApplicationFont(font) < 0)
+            qFatal("Failed to load font: %s", qPrintable(font));
+    }
 
-    const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
-
-    if (families.isEmpty())
-        qFatal("DejaVu Sans has no registered font families");
-
-    QFont font(families.first());
+    QFont font(fontName);
     font.setPointSize(10);
 
     QGuiApplication::setFont(font);
