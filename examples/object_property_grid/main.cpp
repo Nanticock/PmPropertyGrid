@@ -7,7 +7,7 @@
 
 void setDefaultFont()
 {
-    const int fontId = QFontDatabase::addApplicationFont(":/dejavu_sans_mono");
+    const int fontId = QFontDatabase::addApplicationFont(":/firacode_regular");
 
     if (fontId < 0)
         qFatal("Failed to load DejaVu Sans");

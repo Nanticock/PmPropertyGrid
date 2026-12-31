@@ -45,5 +45,6 @@
         <file>images/widgets/widgetstack.png</file>
         <file alias="dejavu_sans">../DejaVuSans.ttf</file>
         <file alias="dejavu_sans_mono">../DejaVuSansMono.ttf</file>
+        <file alias="firacode_regular">../FiraCode-Regular.ttf</file>
     </qresource>
 </RCC>
