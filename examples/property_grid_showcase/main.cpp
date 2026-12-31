@@ -158,13 +158,10 @@ int main(int argc, char **argv)
     QTimer::singleShot(500, &app,
                        [&app, &propertyGrid]()
                        {
-                           const QString artifactsDir = app.applicationDirPath();
                            const QString artifactFileName = app.applicationDisplayName() + ".window.png";
 
-                           const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
-
-                           const bool savingResult = propertyGrid.grab().save(artifactFilePath);
-                           qInfo() << "Saved artifact to:" << artifactFilePath << "Result:" << savingResult;
+                           const bool savingResult = propertyGrid.grab().save(artifactFileName);
+                           qInfo() << "Saved artifact to:" << artifactFileName << "Result:" << savingResult;
 
                            app.exit();
                        });

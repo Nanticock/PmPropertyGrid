@@ -126,7 +126,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.workflow }}-${{ github.run_number }}
+          name: ${{ matrix.os }}-${{ matrix.c_compiler }}-qt${{ matrix.qt_version }}-${{ github.run_number }}
           path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
           if-no-files-found: warn
           retention-days: 14

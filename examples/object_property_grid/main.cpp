@@ -16,13 +16,10 @@ int main(int argc, char **argv)
     QTimer::singleShot(500, &app,
                        [&app, &mainWindow]()
                        {
-                           const QString artifactsDir = app.applicationDirPath();
                            const QString artifactFileName = app.applicationDisplayName() + ".window.png";
 
-                           const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
-
-                           const bool savingResult = mainWindow.grab().save(artifactFilePath);
-                           qInfo() << "Saved artifact to:" << artifactFilePath << "Result:" << savingResult;
+                           const bool savingResult = mainWindow.grab().save(artifactFileName);
+                           qInfo() << "Saved artifact to:" << artifactFileName << "Result:" << savingResult;
 
                            app.quit();
                        });
