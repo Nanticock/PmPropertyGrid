@@ -44,5 +44,6 @@
         <file>images/widgets/widget.png</file>
         <file>images/widgets/widgetstack.png</file>
         <file alias="dejavu_sans">../DejaVuSans.ttf</file>
+        <file alias="dejavu_sans_mono">../DejaVuSansMono.ttf</file>
     </qresource>
 </RCC>

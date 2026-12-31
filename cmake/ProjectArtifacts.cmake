@@ -113,7 +113,7 @@ function(_pm_configure_test target)
             "${test_artifact_dir}"
 
         ENVIRONMENT
-            "QT_QPA_PLATFORM=offscreen;QT_STYLE_OVERRIDE=Fusion"
+            "QT_QPA_PLATFORM=offscreen;QT_STYLE_OVERRIDE=Fusion;QT_SCALE_FACTOR=1"
     )
 
 endfunction()

@@ -131,7 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ steps.strings.outputs.artifact_qt_version }}-${{ inputs.qt_arch }}-${{ github.run_number }}
+          name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ steps.strings.outputs.artifact_qt_version }}-${{ github.run_number }}
           path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
           if-no-files-found: warn
           retention-days: 14
