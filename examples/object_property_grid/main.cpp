@@ -15,6 +15,8 @@ QString artifactsDirPath()
 
 int main(int argc, char **argv)
 {
+    qInfo() << "*** starting object property grid ***";
+
     QApplication app(argc, argv);
 
     MainWindow mainWindow;

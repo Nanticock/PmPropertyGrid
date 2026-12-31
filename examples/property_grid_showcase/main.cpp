@@ -53,6 +53,8 @@ void addProperty(PM::PropertyGrid &grid, const QString &name, const QVariant &va
 
 int main(int argc, char **argv)
 {
+    qInfo() << "*** starting property grid showcase ***";
+
     QApplication app(argc, argv);
 
     PM::PropertyGrid propertyGrid;
@@ -164,6 +166,7 @@ int main(int argc, char **argv)
                          qInfo() << "propertyValueChanged" << context.property().name() << context.value(); //
                      });
 
+    qInfo() << "starting singleshot timer";
     QTimer::singleShot(500, &app,
                        [&app, &propertyGrid]()
                        {
@@ -171,9 +174,12 @@ int main(int argc, char **argv)
                            const QString artifactFileName = app.applicationDisplayName() + "window.png";
 
                            const QString artifactFilePath = artifactsDir + "/" + artifactFileName;
+                           qInfo() << "Singleshot timer triggered, saving artifact to" << artifactFilePath;
 
                            const bool savingResult = propertyGrid.grab().save(artifactFilePath);
                            qInfo() << "Saved artifact to:" << artifactFilePath << "Result:" << savingResult;
+
+                           app.exit();
                        });
 
     return app.exec();
