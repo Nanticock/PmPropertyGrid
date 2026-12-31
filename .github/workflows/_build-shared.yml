@@ -95,6 +95,18 @@ jobs:
             cmake --build "$build_dir" --config "$build_type"
           done
 
+      - name: Install build artifacts
+        shell: bash
+        run: |
+          build_types=${{ inputs.build_types_bash }}
+
+          for build_type in "${build_types[@]}"; do
+            build_dir="${{ steps.strings.outputs.build-root-dir }}/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
+
+            echo "Installing ${build_type}"
+            cmake --install "$build_dir" --config "$build_type"
+          done
+
       - name: Test requested configurations
         shell: bash
         run: |
@@ -104,18 +116,17 @@ jobs:
             build_dir="${{ steps.strings.outputs.build-root-dir }}/$(printf '%s' "$build_type" | tr '[:upper:]' '[:lower:]')"
 
             echo "Testing ${build_type}"
-            echo "Test artifacts: ${build_dir}"
 
             ctest --test-dir "$build_dir" \
                   --build-config "$build_type" \
                   --output-on-failure
           done
 
-      - name: Upload test artifacts
+      - name: Upload build artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.workflow }}-${{ github.run_number }}
-          path: ${{ steps.strings.outputs.build-root-dir }}/*
+          path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
           if-no-files-found: warn
           retention-days: 14

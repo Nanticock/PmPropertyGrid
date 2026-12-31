@@ -29,3 +29,5 @@ add_test(
 set_tests_properties(object_property_grid PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
+
+_pm_configure_test(object_property_grid)
