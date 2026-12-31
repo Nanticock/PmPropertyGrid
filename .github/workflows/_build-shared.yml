@@ -42,7 +42,12 @@ jobs:
       - name: Set reusable strings
         id: strings
         shell: bash
-        run: echo "build-root-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "build-root-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+          
+          # Replace wildcard with x in Qt version
+          qt_version="${{ inputs.qt_version }}"
+          echo "artifact_qt_version=${qt_version//\*/x}" >> "$GITHUB_OUTPUT"
 
       - name: Set up environment
         if: ${{ inputs.setup_env_script }}
@@ -126,7 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ inputs.qt_version }}-${{ github.run_number }}
+          name: ${{ inputs.os }}-${{ inputs.c_compiler }}-qt${{ steps.strings.outputs.artifact_qt_version }}-${{ github.run_number }}
           path: ${{ steps.strings.outputs.build-root-dir }}/*/artifacts/
           if-no-files-found: warn
           retention-days: 14
