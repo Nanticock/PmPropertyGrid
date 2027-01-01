@@ -169,17 +169,7 @@ internal::PropertyEditorWidget::PropertyEditorWidget(PropertyContext &context, Q
                 });
     }
 
-    connect(m_propertylineEdit.button(), &QToolButton::clicked, this,
-            [this](bool checked)
-            {
-                if (!m_context.isValid() || m_context.propertyGrid() == nullptr)
-                    return;
-
-                QVariant newValue = propertyEditor().modalClicked(propertyContext());
-                PropertyGridPrivate &propertyGridImpl = PropertyGridPrivate::getImpl(*propertyContext().propertyGrid());
-
-                propertyGridImpl.setPropertyValue(propertyContext(), newValue);
-            });
+    connect(m_propertylineEdit.button(), &QToolButton::clicked, this, &PropertyEditorWidget::onLineEditButtonClicked);
 
     connect(&m_dropDownComboBox, qOverload<int>(&PropertyEditorComboBox::currentIndexChanged), this,
             &PropertyEditorWidget::onDropDownComboBoxCurrentIndexChanged);
@@ -262,14 +252,14 @@ PropertyContext &internal::PropertyEditorWidget::defaultContext()
 
 PropertyEditor::EditStyle internal::PropertyEditorWidget::editStyle() const
 {
-    return propertyEditor().getEditStyle(propertyContext());
+    return propertyEditor()->getEditStyle(propertyContext());
 }
 
-const PropertyEditor &internal::PropertyEditorWidget::propertyEditor() const
+std::shared_ptr<PropertyEditor> internal::PropertyEditorWidget::propertyEditor() const
 {
-    PropertyGrid *propertyGrid = m_context.propertyGrid();
+    QPointer<PropertyGrid> propertyGrid = m_context.propertyGrid();
 
-    if (propertyGrid == nullptr)
+    if (propertyGrid.isNull())
         return PropertyGridPrivate::defaultPropertyEditor();
 
     PropertyGridPrivate &propertyGridImpl = PropertyGridPrivate::getImpl(*propertyGrid);
@@ -295,16 +285,37 @@ void internal::PropertyEditorWidget::onUiValueChanged()
 void internal::PropertyEditorWidget::onTextEditingFinished()
 {
     QString errorMessage;
-    QVariant newValue = propertyEditor().fromString(text(), propertyContext(), &errorMessage);
+    const std::shared_ptr<PropertyEditor> editor = propertyEditor();
+    QVariant newValue = editor->fromString(text(), propertyContext(), &errorMessage);
 
     if (!errorMessage.isEmpty() || newValue == m_context.value())
         return;
 
-    const PropertyEditor &editor = propertyEditor();
-    if (editor.toString(propertyContext()) == text())
+    if (editor->toString(propertyContext()) == text())
         return;
 
     setUiValue(newValue);
+}
+
+void internal::PropertyEditorWidget::onLineEditButtonClicked()
+{
+    const PropertyContext context = propertyContext();
+    QPointer<PropertyGrid> propertyGrid = context.propertyGrid();
+    QPointer<PropertyEditorWidget> editorWidget(this);
+
+    if (!context.isValid() || propertyGrid.isNull())
+        return;
+
+    const std::shared_ptr<PropertyEditor> editor = PropertyGridPrivate::getImpl(*propertyGrid).getEditorForProperty(context);
+    if (propertyGrid.isNull() || editorWidget.isNull())
+        return;
+
+    const QVariant newValue = editor->modalClicked(context);
+
+    if (propertyGrid.isNull() || editorWidget.isNull())
+        return;
+
+    PropertyGridPrivate::getImpl(*propertyGrid).setPropertyValue(context, newValue);
 }
 
 void internal::PropertyEditorWidget::onDropDownComboBoxCurrentIndexChanged(int index)
@@ -314,7 +325,8 @@ void internal::PropertyEditorWidget::onDropDownComboBoxCurrentIndexChanged(int i
         return;
 
     // FIXME: this looks like it would be better if PropertyEditor::getDropDown returned a QVariantList
-    const QVariant value = propertyEditor().fromString(m_dropDownComboBox.currentText(), propertyContext());
+    const std::shared_ptr<PropertyEditor> editor = propertyEditor();
+    const QVariant value = editor->fromString(m_dropDownComboBox.currentText(), propertyContext());
     setUiValue(value);
 }
 
@@ -338,12 +350,12 @@ void PM::internal::PropertyEditorWidget::initializeWidgetData()
     //       1. populate the values / widget of the dropdown combobox
     //       2. display the string representation for the current property context value
 
-    const PropertyEditor &editor = propertyEditor();
-    const QString valueAsString = editor.toString(propertyContext());
+    const std::shared_ptr<PropertyEditor> editor = propertyEditor();
+    const QString valueAsString = editor->toString(propertyContext());
 
-    if (editStyle() == PM::PropertyEditor::DropDown)
+    if (editor->getEditStyle(propertyContext()) == PM::PropertyEditor::DropDown)
     {
-        auto dropDownData = editor.getDropDown(propertyContext());
+        auto dropDownData = editor->getDropDown(propertyContext());
 
         if (std::holds_alternative<QWidget *>(dropDownData))
         {
@@ -365,8 +377,9 @@ void PM::internal::PropertyEditorWidget::initializeWidgetData()
 QString internal::PropertyEditorWidget::valueToString(const QVariant &value) const
 {
     const PropertyContext newContext = PropertyContextPrivate::createContext(propertyContext(), value);
+    const std::shared_ptr<PropertyEditor> editor = propertyEditor();
 
-    return propertyEditor().toString(newContext);
+    return editor->toString(newContext);
 }
 
 QString internal::ModelIndexHelperFunctions::firstValueInRowAsString(const QModelIndex &index, Qt::ItemDataRole role)
@@ -488,9 +501,9 @@ PropertyGridPrivate::PropertyGridPrivate(PropertyGrid *q) :
 {
 }
 
-PropertyEditor &PropertyGridPrivate::defaultPropertyEditor()
+std::shared_ptr<PropertyEditor> PropertyGridPrivate::defaultPropertyEditor()
 {
-    static PropertyEditor result;
+    static std::shared_ptr<PropertyEditor> result = std::make_shared<PropertyEditor>();
 
     return result;
 }
@@ -517,15 +530,15 @@ void PropertyGridPrivate::updatePropertyValue(const QModelIndex &index, const QV
     bool valueChanged = item->context.value() != value;
 
     PropertyContext &context = item->context;
-    const PropertyEditor &editor = getEditorForProperty(context);
+    const std::shared_ptr<PropertyEditor> editor = getEditorForProperty(context);
 
     QModelIndex valueIndex = PM::internal::siblingAtColumn(index, 1);
 
     PropertyContextPrivate::setValue(context, value);
 
     m_model.setData(valueIndex, value, Qt::EditRole);
-    m_model.setData(valueIndex, editor.toString(context), Qt::DisplayRole);
-    m_model.setData(valueIndex, generateDecoration(editor.getPreviewIcon(context)), Qt::DecorationRole);
+    m_model.setData(valueIndex, editor->toString(context), Qt::DisplayRole);
+    m_model.setData(valueIndex, generateDecoration(editor->getPreviewIcon(context)), Qt::DecorationRole);
 
     if (!valueChanged)
         return;
@@ -568,7 +581,7 @@ void PropertyGridPrivate::handleUiSelectionChange(const QModelIndex &current, co
     ui->propertyDescriptionLabel->setText(propertyDescription);
 }
 
-const PropertyEditor &PropertyGridPrivate::getEditorForProperty(const PropertyContext &context) const
+std::shared_ptr<PropertyEditor> PropertyGridPrivate::getEditorForProperty(const PropertyContext &context) const
 {
     // TODO: in the future add the ability to have a special Attribute that can override the editor
 
@@ -577,7 +590,7 @@ const PropertyEditor &PropertyGridPrivate::getEditorForProperty(const PropertyCo
     for (auto editor = m_propertyEditors.begin(); editor != m_propertyEditors.end(); ++editor)
     {
         if (editor->second->canHandle(context))
-            return *editor->second.get();
+            return editor->second;
     }
 
     // if no editor knows how to handle this data, return the default one

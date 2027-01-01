@@ -18,6 +18,7 @@ PropertyContext PropertyContextPrivate::clone() const
 {
     PropertyContext result;
     result.d = std::make_shared<PropertyContextPrivate>(*this);
+    result.d->m_valueChangedHandler = defaultValueChangedHandler();
 
     return result;
 }
