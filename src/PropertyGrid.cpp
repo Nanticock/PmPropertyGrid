@@ -135,14 +135,13 @@ QLineEdit *internal::PropertyEditorLineEdit::lineEdit() const
     return const_cast<QLineEdit *>(&m_lineEdit);
 }
 
-internal::PropertyEditorWidget::PropertyEditorWidget(PropertyContext &context, QWidget *parent) : QWidget(parent), m_context(&context)
+internal::PropertyEditorWidget::PropertyEditorWidget(PropertyContext &context, QWidget *parent) : QWidget(parent), m_context(context)
 {
-    PropertyContextPrivate::connectValueChangedSlot(propertyContext(),
-                                                    [this](const QVariant &value)
-                                                    {
-                                                        //
-                                                        setUiValue(value);
-                                                    });
+    PropertyContextPrivate::setValueChangedHandler(propertyContext(),
+                                                   [this](const QVariant &value)
+                                                   {
+                                                       setUiValue(value); //
+                                                   });
     connect(this, &PropertyEditorWidget::uiValueChanged, this, &PropertyEditorWidget::onUiValueChanged);
 
     setAutoFillBackground(true); // FIXME: we are not supposed to use this here
@@ -161,16 +160,19 @@ internal::PropertyEditorWidget::PropertyEditorWidget(PropertyContext &context, Q
     connect(m_propertylineEdit.lineEdit(), &QLineEdit::editingFinished, this, &PropertyEditorWidget::onTextEditingFinished);
     connect(m_dropDownComboBox.lineEdit(), &QLineEdit::editingFinished, this, &PropertyEditorWidget::onTextEditingFinished);
 
-    if (m_context->propertyGrid() != nullptr) // TODO: figure out how to write this in a cleaner way
+    if (m_context.propertyGrid() != nullptr) // TODO: figure out how to write this in a cleaner way
     {
-        connect(m_context->propertyGrid(), &PropertyGrid::propertyValueChanged, this,
-                [this](const PropertyContext &context) { setUiValue(context.value()); });
+        connect(m_context.propertyGrid(), &PropertyGrid::propertyValueChanged, this,
+                [this](const PropertyContext &context)
+                {
+                    setUiValue(context.value()); //
+                });
     }
 
     connect(m_propertylineEdit.button(), &QToolButton::clicked, this,
             [this](bool checked)
             {
-                if (m_context == nullptr || m_context->propertyGrid() == nullptr)
+                if (!m_context.isValid() || m_context.propertyGrid() == nullptr)
                     return;
 
                 QVariant newValue = propertyEditor().modalClicked(propertyContext());
@@ -185,7 +187,7 @@ internal::PropertyEditorWidget::PropertyEditorWidget(PropertyContext &context, Q
 
 internal::PropertyEditorWidget::~PropertyEditorWidget()
 {
-    PropertyContextPrivate::disconnectValueChangedSlot(propertyContext());
+    PropertyContextPrivate::removeValueChangedHandler(propertyContext());
 }
 
 QVariant internal::PropertyEditorWidget::uiValue() const
@@ -265,7 +267,7 @@ PropertyEditor::EditStyle internal::PropertyEditorWidget::editStyle() const
 
 const PropertyEditor &internal::PropertyEditorWidget::propertyEditor() const
 {
-    PropertyGrid *propertyGrid = m_context->propertyGrid();
+    PropertyGrid *propertyGrid = m_context.propertyGrid();
 
     if (propertyGrid == nullptr)
         return PropertyGridPrivate::defaultPropertyEditor();
@@ -275,12 +277,12 @@ const PropertyEditor &internal::PropertyEditorWidget::propertyEditor() const
     return propertyGridImpl.getEditorForProperty(propertyContext());
 }
 
-PropertyContext &internal::PropertyEditorWidget::propertyContext() const
+PropertyContext internal::PropertyEditorWidget::propertyContext() const
 {
-    if (m_context == nullptr)
+    if (!m_context.isValid())
         return defaultContext();
 
-    return *m_context;
+    return m_context;
 }
 
 void internal::PropertyEditorWidget::onUiValueChanged()
@@ -295,7 +297,7 @@ void internal::PropertyEditorWidget::onTextEditingFinished()
     QString errorMessage;
     QVariant newValue = propertyEditor().fromString(text(), propertyContext(), &errorMessage);
 
-    if (!errorMessage.isEmpty() || newValue == m_context->value())
+    if (!errorMessage.isEmpty() || newValue == m_context.value())
         return;
 
     const PropertyEditor &editor = propertyEditor();
@@ -357,7 +359,7 @@ void PM::internal::PropertyEditorWidget::initializeWidgetData()
         }
     }
 
-    setUiValue(m_context->value());
+    setUiValue(m_context.value());
 }
 
 QString internal::PropertyEditorWidget::valueToString(const QVariant &value) const
@@ -444,20 +446,7 @@ QWidget *internal::PropertyGridItemDelegate::createEditor(QWidget *parent, const
     const PropertyGridPrivate &propertyGridPrivate = PropertyGridPrivate::getImpl(*m_parentGrid);
     PropertyContext &context = propertyGridPrivate.m_model.getItem(index)->context;
 
-    PropertyEditorWidget *result = new PropertyEditorWidget(context, parent);
-
-    //
-    // NOTE: This is very important because sometimes the property grid gets destroyed while the editor widget is still opened
-    //       This means that the editor might try to access a property context after it got destroyed.
-    //       This makes sure that the editor widget will never point to an invalid property context
-    //
-    connect(this, &QObject::destroyed, this,
-            [result]()
-            {
-                result->m_context = nullptr; //
-            });
-
-    return result;
+    return new PropertyEditorWidget(context, parent);
 }
 
 void internal::PropertyGridItemDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
@@ -472,7 +461,7 @@ void internal::PropertyGridItemDelegate::setModelData(QWidget *editor, QAbstract
 {
     PropertyEditorWidget *propertyEditorWidget = qobject_cast<PropertyEditorWidget *>(editor);
 
-    PropertyContext &context = propertyEditorWidget->propertyContext();
+    PropertyContext context = propertyEditorWidget->propertyContext();
 
     PropertyGridPrivate &parentGridPrivate = PropertyGridPrivate::getImpl(*m_parentGrid);
     if (parentGridPrivate.setPropertyValue(context, propertyEditorWidget->uiValue()))
@@ -647,6 +636,17 @@ PropertyGrid::PropertyGrid(QWidget *parent) : QWidget(parent), d(new PropertyGri
             [this](const QModelIndex &current, const QModelIndex &previous)
             {
                 d->handleUiSelectionChange(current, previous); //
+            });
+
+    // Clear the details panel when the model is reset (e.g., when properties are cleared)
+    connect(&d->m_model, &QAbstractItemModel::modelReset, this,
+            [this]
+            {
+                if (d->m_model.rowCount() != 0)
+                    return;
+
+                d->ui->propertyNameLabel->clear();
+                d->ui->propertyDescriptionLabel->clear();
             });
 }
 

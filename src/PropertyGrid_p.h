@@ -85,7 +85,7 @@ namespace internal
 
         // FIXME: make these private
         const PropertyEditor &propertyEditor() const;
-        PropertyContext &propertyContext() const;
+        PropertyContext propertyContext() const;
         static PropertyContext &defaultContext();
 
     signals:
@@ -117,7 +117,7 @@ namespace internal
         //          the editor widget. In that case we need to make sure we
         //          are not referencing a deleted property context
         //
-        PropertyContext *m_context;
+        PropertyContext m_context;
 
         PropertyEditorComboBox m_dropDownComboBox;
         PropertyEditorLineEdit m_propertylineEdit;
