@@ -82,16 +82,6 @@ internal::PropertyGridTreeItem *internal::PropertyGridTreeItem::addChild(const P
     return newChild.get();
 }
 
-QVariant internal::PropertyGridTreeItem::value() const
-{
-    return columns[1].data[Qt::EditRole];
-}
-
-void internal::PropertyGridTreeItem::setValue(const QVariant &newValue)
-{
-    columns[1].data[Qt::EditRole] = newValue;
-}
-
 QFont internal::PropertyGridTreeItem::font() const
 {
     const QFont defaultFont = QGuiApplication::font();

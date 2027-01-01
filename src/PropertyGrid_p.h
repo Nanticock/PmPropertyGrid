@@ -125,7 +125,6 @@ namespace internal
         static QVariant firstValueInRow(const QModelIndex &index, Qt::ItemDataRole role);
         static QString firstValueInRowAsString(const QModelIndex &index, Qt::ItemDataRole role);
 
-        static QTreeWidgetItem *treeItemFromIndex(const QModelIndex &index);
     };
 
     // TODO: can we eleminate this class altogether?!!
@@ -162,7 +161,6 @@ class PropertyGridPrivate
 public:
     explicit PropertyGridPrivate(PropertyGrid *q);
 
-    void closeEditor();
     void updatePropertyValue(const QModelIndex &index, const QVariant &value);
 
     bool setPropertyValue(const PropertyContext &context, const QVariant &value);

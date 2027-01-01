@@ -20,11 +20,9 @@ namespace internal
     // TODO: Remove this helper altogether if we started supporting polymorphic types
     struct AttributesFunctionHelper
     {
-        using CreateFunc = std::function<std::unique_ptr<Attribute>()>;
         using CopyFunc = std::function<std::unique_ptr<Attribute>(const Attribute &)>;
         using DeleteFunc = std::function<void(Attribute *)>;
 
-        CreateFunc createFunc;
         CopyFunc copyFunc;
         DeleteFunc deleteFunc;
     };
@@ -241,7 +239,6 @@ inline void PM::internal::registerAttribute()
 
     AttributesFunctionHelper helper;
 
-    helper.createFunc = []() { return std::make_unique<DecayedT>(); };
     helper.copyFunc = [](const Attribute &attr) { return std::make_unique<DecayedT>(static_cast<const DecayedT &>(attr)); };
     helper.deleteFunc = [](Attribute *p) { delete static_cast<DecayedT *>(p); };
 

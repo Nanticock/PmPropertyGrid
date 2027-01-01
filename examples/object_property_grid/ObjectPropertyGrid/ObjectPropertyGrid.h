@@ -24,7 +24,6 @@ private:
 
 private:
     QObjectList m_objects;
-    QVector<QMetaObject::Connection> m_objectsConnections;
 };
 
 #endif // OBJECTPROPERTYGRID_H

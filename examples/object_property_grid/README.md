@@ -15,7 +15,6 @@ This example demonstrates how to integrate a custom **ObjectPropertyGrid** into 
 1. The tree view lists child widgets of the central widget.
 2. Selecting one or more items updates the property grid with common properties.
 3. Editing a property in the grid applies the change to all selected objects.
-4. Connections are cleared and rebuilt whenever the selection changes to avoid stale signal bindings.
 
 ## Structure
 - **MainWindow**: Demonstrates usage by populating a tree of widgets and connecting selection changes to the property grid.

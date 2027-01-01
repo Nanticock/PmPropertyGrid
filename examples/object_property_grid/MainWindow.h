@@ -4,6 +4,7 @@
 #include "ObjectPropertyGrid/ObjectPropertyGrid.h"
 
 #include <QMainWindow>
+#include <QTreeWidget>
 
 namespace Ui
 {

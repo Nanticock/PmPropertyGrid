@@ -20,6 +20,14 @@ namespace internal
 ObjectPropertyGrid::ObjectPropertyGrid(QWidget *parent) : PM::PropertyGrid(parent)
 {
     setShowCategories(false);
+
+    connect(this, &PM::PropertyGrid::propertyValueChanged, this,
+            [this](const PM::PropertyContext &context)
+            {
+                const QObjectList &objects = m_objects;
+                for (QObject *object : objects)
+                    object->setProperty(context.property().name().toUtf8().constData(), context.value());
+            });
 }
 
 void ObjectPropertyGrid::setSelectedObject(QObject *object)
@@ -53,12 +61,6 @@ void ObjectPropertyGrid::updateProperties()
 {
     clearProperties();
 
-    const auto &objectConnections = m_objectsConnections;
-    for (const auto &connection : objectConnections)
-        disconnect(connection);
-
-    m_objectsConnections.clear();
-
     if (m_objects.isEmpty())
         return;
 
@@ -68,15 +70,6 @@ void ObjectPropertyGrid::updateProperties()
         const PM::Property gridProperty = createGridProperty(metaProperty);
         const QVariant propertyValue = getMergedPropertyValue(m_objects, metaProperty);
         addProperty(gridProperty, propertyValue);
-
-        // make sure to propagate properties values that are changed in the UI to the underlying objects
-        m_objectsConnections << connect(this, &PM::PropertyGrid::propertyValueChanged, this,
-                                        [this](const PM::PropertyContext &context)
-                                        {
-                                            const auto &objects = m_objects;
-                                            for (QObject *obj : objects)
-                                                obj->setProperty(context.property().name().toUtf8().constData(), context.value());
-                                        });
     }
 }
 

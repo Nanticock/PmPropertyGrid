@@ -412,14 +412,6 @@ QVariant internal::ModelIndexHelperFunctions::firstValueInRow(const QModelIndex 
     return resultIndex.data(role);
 }
 
-QTreeWidgetItem *internal::ModelIndexHelperFunctions::treeItemFromIndex(const QModelIndex &index)
-{
-    if (!index.isValid())
-        return nullptr;
-
-    return reinterpret_cast<QTreeWidgetItem *>(index.internalPointer());
-}
-
 QColor internal::PropertyGridStyle::getGridLinesColor(const QPalette &palette)
 {
     return palette.color(QPalette::Inactive, QPalette::Window);
@@ -511,13 +503,6 @@ std::shared_ptr<PropertyEditor> PropertyGridPrivate::defaultPropertyEditor()
 PropertyGridPrivate &PropertyGridPrivate::getImpl(const PropertyGrid &propertyGrid)
 {
     return *propertyGrid.d;
-}
-
-void PropertyGridPrivate::closeEditor()
-{
-    QTreeView *treeView = ui->propertiesTreeView;
-
-    treeView->closePersistentEditor(treeView->currentIndex());
 }
 
 void PropertyGridPrivate::updatePropertyValue(const QModelIndex &index, const QVariant &value)
@@ -685,7 +670,7 @@ void PropertyGrid::addProperty(const Property &property, const QVariant &value, 
 
     const QModelIndex propertyIndex = d->m_model.addProperty(context);
 
-    bool readOnly = property.hasAttribute<ReadOnlyAttribute>() && property.getAttribute<ReadOnlyAttribute>().value == true;
+    const bool readOnly = internal::isReadOnly(property);
 
     QColor disabledTextColor = palette().color(QPalette::Disabled, QPalette::Text);
     if (readOnly)
