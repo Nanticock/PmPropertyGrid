@@ -53,11 +53,6 @@ namespace internal
         bool showCategories() const;
         void setShowCategories(bool newShowCategories);
 
-        PropertyGridTreeItem *rootItem() const;
-
-        bool isCategory(const QModelIndex &index) const;
-
-        QModelIndex getCategory(const QString &category) const;
         PropertyGridTreeItem *getPropertyItem(const QString &propertyName) const;
 
         QModelIndex addProperty(const PropertyContext &context);

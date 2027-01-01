@@ -86,15 +86,6 @@ namespace internal
 #endif
     }
 
-    // TODO: is this function really needed?!!
-    inline QVariant createDefaultVariantForType(int type)
-    {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        return QVariant(QMetaType(type), nullptr);
-#else
-        return QVariant(QVariant::Type(type));
-#endif
-    }
 } // namespace internal
 } // namespace PM
 

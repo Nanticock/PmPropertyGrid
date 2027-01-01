@@ -21,21 +21,33 @@ public:
     using valueChangedSlot_t = std::function<void(const QVariant &)>;
 
 public:
+    Property property;
+    QVariant value;
+    void *object; // TODO: use std::any
+    QPointer<PropertyGrid> propertyGrid;
+
+public:
+    PropertyContextPrivate(const Property &property, const QVariant &value, void *object, PropertyGrid *propertyGrid);
+
+    PropertyContext clone() const;
+
     static PropertyContext &invalidContext();
 
     static PropertyContext createContext(const Property &property);
-    static PropertyContext createContext(const QVariant &value, bool valid = true);
     static PropertyContext createContext(const PropertyContext &other, const QVariant &newValue);
     static PropertyContext createContext(const Property &property, const QVariant &value, void *object, PropertyGrid *propertyGrid);
 
     static void setValue(PropertyContext &context, const QVariant &value);
 
-    static valueChangedSlot_t defaultValueChangedSlot();
+    static valueChangedSlot_t defaultValueChangedHandler();
 
-    static void disconnectValueChangedSlot(PropertyContext &context);
-    static void connectValueChangedSlot(PropertyContext &context, const valueChangedSlot_t &slot);
+    static void removeValueChangedHandler(const PropertyContext &context);
+    static void setValueChangedHandler(const PropertyContext &context, const valueChangedSlot_t &slot);
 
     static void notifyValueChanged(const PropertyContext &context, const QVariant &newValue);
+
+private:
+    std::function<void(const QVariant &)> m_valueChangedHandler;
 };
 } // namespace PM
 

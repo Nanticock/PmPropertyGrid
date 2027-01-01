@@ -8,13 +8,15 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
 
 add_executable(object_property_grid
     main.cpp
-    ObjectPropertyGrid.h ObjectPropertyGrid.cpp
-
-    MainWindow.h MainWindow.cpp MainWindow.ui
+    MainWindow.h
+    MainWindow.cpp
+    MainWindow.ui
+    resources.qrc
+    ObjectPropertyGrid/ObjectPropertyGrid.h
+    ObjectPropertyGrid/ObjectPropertyGrid.cpp
 )
 
 target_link_libraries(object_property_grid
     PRIVATE
         PM::PropertyGrid
 )
-target_link_libraries(object_property_grid PRIVATE Qt${QT_VERSION_MAJOR}::Core)

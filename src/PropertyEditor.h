@@ -3,9 +3,8 @@
 
 #include "PropertyContext.h"
 
-#include <QTreeWidgetItem>
-
-#include <QPointer>
+#include <QPixmap>
+#include <QWidget>
 #include <variant>
 
 namespace PM

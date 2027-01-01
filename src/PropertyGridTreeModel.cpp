@@ -115,28 +115,9 @@ void internal::PropertyGridTreeModel::setShowCategories(bool newShowCategories)
     update();
 }
 
-internal::PropertyGridTreeItem *internal::PropertyGridTreeModel::rootItem() const
-{
-    return m_rootItem;
-}
-
-bool internal::PropertyGridTreeModel::isCategory(const QModelIndex &index) const
-{
-    PropertyGridTreeItem *item = getItem(index);
-
-    return item->parent == m_rootItem;
-}
-
 internal::PropertyGridTreeItem *internal::PropertyGridTreeModel::getPropertyItem(const QString &propertyName) const
 {
     return m_propertiesMap.value(propertyName);
-}
-
-QModelIndex internal::PropertyGridTreeModel::getCategory(const QString &category) const
-{
-    PropertyGridTreeItem *item = const_cast<PropertyGridTreeModel *>(this)->getCategoryItem(category);
-
-    return getItemIndex(item);
 }
 
 QModelIndex internal::PropertyGridTreeModel::addProperty(const PropertyContext &context)
@@ -150,7 +131,7 @@ QModelIndex internal::PropertyGridTreeModel::addProperty(const PropertyContext &
 
     m_propertiesMap[context.property().name()] = PropertyItem;
 
-    bool readOnly = context.property().hasAttribute<ReadOnlyAttribute>() && context.property().getAttribute<ReadOnlyAttribute>().value == true;
+    const bool readOnly = PM::internal::isReadOnly(context.property());
 
     Qt::ItemFlags flags = PropertyItem->flags(1);
     flags.setFlag(Qt::ItemIsEditable, !readOnly);
@@ -178,12 +159,6 @@ void internal::PropertyGridTreeModel::clearModel()
 void internal::PropertyGridTreeModel::update()
 {
     beginResetModel();
-
-    // Notify about the structural change
-    emit layoutAboutToBeChanged();
-    emit dataChanged(createIndex(0, 0), createIndex(rowCount(), columnCount()));
-    emit layoutChanged();
-
     endResetModel();
 }
 

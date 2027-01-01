@@ -18,9 +18,12 @@ public:
 private:
     void updateProperties();
 
+    static QList<QMetaProperty> getCommonProperties(const QObjectList &objects);
+    static PM::Property createGridProperty(const QMetaProperty &metaObjectProperty);
+    static QVariant getMergedPropertyValue(const QObjectList &objects, const QMetaProperty &prop);
+
 private:
     QObjectList m_objects;
-    QVector<QMetaObject::Connection> m_objectsConnections;
 };
 
 #endif // OBJECTPROPERTYGRID_H

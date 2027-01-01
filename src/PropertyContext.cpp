@@ -5,6 +5,24 @@
 
 using namespace PM;
 
+PropertyContextPrivate::PropertyContextPrivate(const Property &property, const QVariant &value, void *object, PropertyGrid *propertyGrid) :
+    property(property),
+    value(value),
+    object(object),
+    propertyGrid(propertyGrid),
+    m_valueChangedHandler(PropertyContextPrivate::defaultValueChangedHandler())
+{
+}
+
+PropertyContext PropertyContextPrivate::clone() const
+{
+    PropertyContext result;
+    result.d = std::make_shared<PropertyContextPrivate>(*this);
+    result.d->m_valueChangedHandler = defaultValueChangedHandler();
+
+    return result;
+}
+
 PropertyContext &PropertyContextPrivate::invalidContext()
 {
     static PropertyContext result;
@@ -17,19 +35,10 @@ PropertyContext PropertyContextPrivate::createContext(const Property &property)
     return PropertyContext(property, QVariant(), nullptr, nullptr);
 }
 
-PropertyContext PropertyContextPrivate::createContext(const QVariant &value, bool valid)
-{
-    PropertyContext result;
-    result.m_value = value;
-    result.m_isValid = valid;
-
-    return result;
-}
-
 PropertyContext PropertyContextPrivate::createContext(const PropertyContext &other, const QVariant &newValue)
 {
-    PropertyContext result = other;
-    result.m_value = newValue;
+    PropertyContext result = other.d->clone();
+    result.d->value = newValue;
 
     return result;
 }
@@ -41,50 +50,50 @@ PropertyContext PropertyContextPrivate::createContext(const Property &property, 
 
 void PropertyContextPrivate::setValue(PropertyContext &context, const QVariant &value)
 {
-    context.m_value = value;
+    context.d->value = value;
     notifyValueChanged(context, value);
 }
 
-PropertyContextPrivate::valueChangedSlot_t PropertyContextPrivate::defaultValueChangedSlot()
+PropertyContextPrivate::valueChangedSlot_t PropertyContextPrivate::defaultValueChangedHandler()
 {
     static valueChangedSlot_t result = [](const QVariant &) {};
 
     return result;
 }
 
-void PropertyContextPrivate::disconnectValueChangedSlot(PropertyContext &context)
+void PropertyContextPrivate::removeValueChangedHandler(const PropertyContext &context)
 {
-    context.m_valueChangedSlot = defaultValueChangedSlot();
+    context.d->m_valueChangedHandler = {};
 }
 
-void PropertyContextPrivate::connectValueChangedSlot(PropertyContext &context, const valueChangedSlot_t &slot)
+void PropertyContextPrivate::setValueChangedHandler(const PropertyContext &context, const valueChangedSlot_t &slot)
 {
-    context.m_valueChangedSlot = slot;
+    context.d->m_valueChangedHandler = slot;
 }
 
 void PropertyContextPrivate::notifyValueChanged(const PropertyContext &context, const QVariant &newValue)
 {
-    context.m_valueChangedSlot(newValue);
+    context.d->m_valueChangedHandler(newValue);
 }
 
 Property PropertyContext::property() const
 {
-    return m_property;
+    return d->property;
 }
 
 QVariant PropertyContext::value() const
 {
-    return m_value;
+    return d->value;
 }
 
 bool PropertyContext::isValid() const
 {
-    return m_isValid;
+    return !d->property.name().isEmpty();
 }
 
 PropertyGrid *PropertyContext::propertyGrid() const
 {
-    return m_propertyGrid;
+    return d->propertyGrid;
 }
 
 PropertyContext::PropertyContext() : PropertyContext(Property(), QVariant(), nullptr, nullptr)
@@ -92,11 +101,11 @@ PropertyContext::PropertyContext() : PropertyContext(Property(), QVariant(), nul
 }
 
 PropertyContext::PropertyContext(const Property &property, const QVariant &value, void *object, PropertyGrid *propertyGrid) :
-    m_property(property),
-    m_value(value),
-    m_object(object),
-    m_propertyGrid(propertyGrid),
-    m_isValid(!property.name().isEmpty()),
-    m_valueChangedSlot(PropertyContextPrivate::defaultValueChangedSlot())
+    d(std::make_shared<PropertyContextPrivate>(property, value, object, propertyGrid))
 {
+}
+
+void *PropertyContext::getValueObject_impl() const
+{
+    return d->object;
 }

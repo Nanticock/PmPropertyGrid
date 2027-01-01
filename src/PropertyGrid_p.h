@@ -36,14 +36,15 @@ namespace internal
     public:
         explicit PropertyEditorComboBox(QWidget *parent = nullptr);
 
-        void paintEvent(QPaintEvent *event) override;
-
         QWidget *dropDownWidget() const;
         void setDropDownWidget(QWidget *value);
 
     protected:
         void showPopup() override;
         void hidePopup() override;
+
+    private:
+        void useLineEditBackground();
 
     private:
         QWidget *m_dropDownWidget;
@@ -83,8 +84,8 @@ namespace internal
         void setUiValue(const QVariant &newValue);
 
         // FIXME: make these private
-        const PropertyEditor &propertyEditor() const;
-        PropertyContext &propertyContext() const;
+        std::shared_ptr<PropertyEditor> propertyEditor() const;
+        PropertyContext propertyContext() const;
         static PropertyContext &defaultContext();
 
     signals:
@@ -94,6 +95,7 @@ namespace internal
     private slots:
         void onUiValueChanged();
         void onTextEditingFinished();
+        void onLineEditButtonClicked();
         void onDropDownComboBoxCurrentIndexChanged(int index);
 
     private:
@@ -109,14 +111,7 @@ namespace internal
 
     private:
         QVariant m_uiValue;
-        //
-        // WARNING: never get tempted to change this to a reference.
-        //          It has to be nullable value as there is always a chance that
-        //          the property grid that created the context gets destroyed before
-        //          the editor widget. In that case we need to make sure we
-        //          are not referencing a deleted property context
-        //
-        PropertyContext *m_context;
+        PropertyContext m_context;
 
         PropertyEditorComboBox m_dropDownComboBox;
         PropertyEditorLineEdit m_propertylineEdit;
@@ -130,7 +125,6 @@ namespace internal
         static QVariant firstValueInRow(const QModelIndex &index, Qt::ItemDataRole role);
         static QString firstValueInRowAsString(const QModelIndex &index, Qt::ItemDataRole role);
 
-        static QTreeWidgetItem *treeItemFromIndex(const QModelIndex &index);
     };
 
     // TODO: can we eleminate this class altogether?!!
@@ -149,9 +143,6 @@ namespace internal
     public:
         PropertyGridItemDelegate(PropertyGrid *parent);
 
-        // FIXME: to be removed
-        void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
-
         QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override; // TODO: keep this
 
         void setEditorData(QWidget *editor, const QModelIndex &index) const override;
@@ -161,7 +152,7 @@ namespace internal
 
     private:
         PropertyGrid *m_parentGrid;
-        PropertyEditorWidget m_widget;
+        PropertyEditorWidget m_referenceWidget;
     };
 } // namespace internal
 
@@ -170,15 +161,14 @@ class PropertyGridPrivate
 public:
     explicit PropertyGridPrivate(PropertyGrid *q);
 
-    void closeEditor();
     void updatePropertyValue(const QModelIndex &index, const QVariant &value);
 
     bool setPropertyValue(const PropertyContext &context, const QVariant &value);
-    const PropertyEditor &getEditorForProperty(const PropertyContext &context) const;
+    std::shared_ptr<PropertyEditor> getEditorForProperty(const PropertyContext &context) const;
 
     QColor gridLinesColor() const;
 
-    static PropertyEditor &defaultPropertyEditor();
+    static std::shared_ptr<PropertyEditor> defaultPropertyEditor();
     static QPixmap generateDecoration(const QPixmap &pixmap);
     static PropertyGridPrivate &getImpl(const PropertyGrid &propertyGrid);
 

@@ -49,9 +49,6 @@ namespace internal
         bool insertChildren(int position, int count, int columns);
         PropertyGridTreeItem *addChild(const PM::PropertyContext &context);
 
-        QVariant value() const;
-        void setValue(const QVariant &newValue);
-
         QFont font() const;
         void setFont(const QFont &newValue);
 
@@ -79,25 +76,6 @@ namespace internal
         Column columns[2];
     };
 
-    template <typename T>
-    int getIndex(const std::vector<T> &vec, const T &element)
-    {
-        auto it = std::find(vec.begin(), vec.end(), element);
-        if (it != vec.end())
-            return std::distance(vec.begin(), it);
-        else
-            return -1; // Element not found
-    }
-
-    template <typename T>
-    int getIndex(const std::vector<std::unique_ptr<T>> &vec, const T *rawPointer)
-    {
-        auto it = std::find_if(vec.begin(), vec.end(), [rawPointer](const std::unique_ptr<T> &ptr) { return ptr.get() == rawPointer; });
-        if (it != vec.end())
-            return std::distance(vec.begin(), it);
-        else
-            return -1; // Raw pointer not found
-    }
 } // namespace internal
 } // namespace PM
 
